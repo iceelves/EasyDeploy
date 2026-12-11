@@ -29,7 +29,7 @@
     <System:String x:Key="Actions">功能</System:String>
     <!--主界面:弹窗-->
     <System:String x:Key="CloseWindowStopServer">存在尚未关闭的服务，确定关闭么？</System:String>
-    <System:String x:Key="DeleteServerStopServer">存删除前需要关闭服务！</System:String>
+    <System:String x:Key="DeleteServerStopServer">删除前需要关闭服务！</System:String>
     <System:String x:Key="ConfirmDeleteService">是否删除服务？</System:String>
 
     <!--帮助类:弹窗-->
