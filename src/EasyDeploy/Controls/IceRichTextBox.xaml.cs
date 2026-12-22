@@ -206,7 +206,8 @@ namespace EasyDeploy.Controls
             Paragraph paragraph = new Paragraph();
             foreach (var item in AnsiHelper.GetAnsiSplit(Text))
             {
-                if (item.Contains(AnsiHelper.AnsiStart))
+                // 不完整的 Ansi 序列按普通文本处理，只把完整匹配的当作颜色
+                if (Regex.IsMatch(item, $"^{AnsiHelper.AnsiRegex}$"))
                 {
                     ansiColor = item;
                 }

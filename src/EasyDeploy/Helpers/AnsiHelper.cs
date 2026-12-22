@@ -41,17 +41,8 @@ namespace EasyDeploy.Helpers
             List<string> listAnsiSplit = new List<string>();
             // 获取匹配 Ansi 数据
             var vMatches = Regex.Matches(text, AnsiRegex);
-            // 获取 Ansi 下标
-            List<int> indexs = new List<int>();
-            for (int i = 0; i < text.Length; i++)
-            {
-                if (text[i].Equals(AnsiStart))
-                {
-                    indexs.Add(i);
-                }
-            }
             // 遍历拆分数据
-            if (indexs.Count == 0)
+            if (vMatches.Count == 0)
             {
                 // 无颜色数据
                 listAnsiSplit.Add(text);
@@ -60,25 +51,22 @@ namespace EasyDeploy.Helpers
             {
                 // 解析颜色数据
                 int iSubscript = 0;
-                for (int i = 0; i < indexs.Count; i++)
+                for (int i = 0; i < vMatches.Count; i++)
                 {
-                    if (i == 0 && indexs[i] > 0)
+                    // 如果大于起始位置，先把起始数据赋值（不完整的 Ansi 序列按普通文本处理）
+                    if (vMatches[i].Index > iSubscript)
                     {
-                        // 如果大于起始位置，先把起始数据赋值
-                        listAnsiSplit.Add(text.Substring(0, indexs[i]));
-                        iSubscript += indexs[i];
+                        listAnsiSplit.Add(text.Substring(iSubscript, vMatches[i].Index - iSubscript));
+                        iSubscript = vMatches[i].Index;
                     }
                     // 添加 Ansi 数据
                     listAnsiSplit.Add(vMatches[i].Value);
                     iSubscript += vMatches[i].Value.Length;
-
-                    // 添加其他数据
-                    int iSubCount = (indexs.Count > i + 1 ? indexs[i + 1] : text.Length) - iSubscript;
-                    if (iSubCount > 0)
-                    {
-                        listAnsiSplit.Add(text.Substring(iSubscript, iSubCount));
-                        iSubscript += iSubCount;
-                    }
+                }
+                // 添加其他数据
+                if (iSubscript < text.Length)
+                {
+                    listAnsiSplit.Add(text.Substring(iSubscript));
                 }
             }
             return listAnsiSplit;
