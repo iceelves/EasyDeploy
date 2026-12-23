@@ -44,6 +44,11 @@ namespace EasyDeploy.Models
         public string? Pid { get; set; }
 
         /// <summary>
+        /// 进程退出码（未退出时为空，用于启动确认时识别已启动但很快退出的情况）
+        /// </summary>
+        public string? ExitCode { get; set; }
+
+        /// <summary>
         /// 启动等待次数
         /// </summary>
         public int StartWaitTimes { get; set; } = 20;
@@ -159,6 +164,7 @@ namespace EasyDeploy.Models
             Application.Current?.Dispatcher?.Invoke(() =>
             {
                 SetLog($"Stop Service,Exit code:{obj}");
+                ExitCode = obj;
                 timerPerSecond?.Stop();
                 if (Service != null)
                 {

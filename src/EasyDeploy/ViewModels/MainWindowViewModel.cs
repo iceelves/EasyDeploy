@@ -502,6 +502,8 @@ namespace EasyDeploy.ViewModels
                 }
                 // 加载终端 Shell
                 serviceResources.Terminal = CreateBlankRichTextBox();
+                // 添加到服务控制台绑定控件（启动未确认时也显示，便于查看输出）
+                ServicesShell?.Add(strGuid, new TabControlTerminalModel() { Header = Service.ServiceName, Control = serviceResources.Terminal });
                 serviceResources.MonitorShell();
                 serviceResources.CliWrap.Start();
                 // 通过返回的进程 ID 判断是否运行成功
@@ -512,15 +514,28 @@ namespace EasyDeploy.ViewModels
                     timer.Enabled = false;
                     Application.Current?.Dispatcher?.Invoke(() =>
                     {
-                        if (serviceResources.CliWrap != null && serviceResources.CliWrap.threadID > 0)
+                        // 服务被手动停止或重新启动后 Guid 变化，取消本次启动确认
+                        if (!string.Equals(Service.Guid, strGuid, StringComparison.Ordinal))
+                        {
+                            return;
+                        }
+                        // 进程启动后很快退出时，退出事件已把 CliWrap 置空，此时通过退出码识别为已启动
+                        var vPid = serviceResources.CliWrap?.threadID ?? 0;
+                        bool vIsExited = !string.IsNullOrEmpty(serviceResources.ExitCode);
+                        if (vPid > 0 || vIsExited)
                         {
                             // 启动成功
-                            Service.Pid = $"{serviceResources.CliWrap.threadID}";
-                            SetLog($"Service:{Service.ServiceName} Start success,PID:{Service.Pid}");
-                            var vProcessPorts = PidHelper.GetProcessPorts(serviceResources.CliWrap.threadID);
-                            if (vProcessPorts != null && vProcessPorts.Any())
+                            Service.Pid = vIsExited ? serviceResources.Pid : $"{vPid}";
+                            SetLog(vIsExited
+                                ? $"Service:{Service.ServiceName} Started then exited,PID:{Service.Pid},Exit code:{serviceResources.ExitCode}"
+                                : $"Service:{Service.ServiceName} Start success,PID:{Service.Pid}");
+                            if (!vIsExited)
                             {
-                                Service.Port = string.Join('/', vProcessPorts);
+                                var vProcessPorts = PidHelper.GetProcessPorts(vPid);
+                                if (vProcessPorts != null && vProcessPorts.Any())
+                                {
+                                    Service.Port = string.Join('/', vProcessPorts);
+                                }
                             }
                             // 添加到服务运行时资源列表
                             if (ServicesResources != null)
@@ -534,9 +549,8 @@ namespace EasyDeploy.ViewModels
                                     ServicesResources.Add(strGuid, serviceResources);
                                 }
                             }
-                            // 添加到服务控制台绑定控件
-                            ServicesShell?.Add(strGuid, new TabControlTerminalModel() { Header = Service.ServiceName, Control = serviceResources.Terminal });
-                            Service.ServiceState = ServiceState.Start;
+                            // 已退出的进程保持退出事件设置的错误状态
+                            Service.ServiceState = vIsExited ? ServiceState.Error : ServiceState.Start;
                         }
                         else
                         {
@@ -587,8 +601,12 @@ namespace EasyDeploy.ViewModels
                 Service.ServiceState = ServiceState.Wait;
                 if (!string.IsNullOrEmpty(Service.Pid))
                 {
-                    // 关闭服务
-                    PidHelper.KillProcessAndChildren(int.Parse(Service.Pid));
+                    // 关闭服务（进程已自行退出时跳过，避免 PID 已被系统重新分配给其他程序）
+                    ServiceResourcesModel? vResources = ServicesResources != null && ServicesResources.ContainsKey(Service.Guid) ? ServicesResources[Service.Guid] : null;
+                    if (string.IsNullOrEmpty(vResources?.ExitCode))
+                    {
+                        PidHelper.KillProcessAndChildren(int.Parse(Service.Pid));
+                    }
                     // 移除运行时资源
                     if (ServicesResources != null && ServicesResources.ContainsKey(Service.Guid))
                     {

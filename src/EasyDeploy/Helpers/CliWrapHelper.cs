@@ -99,6 +99,7 @@ namespace EasyDeploy.Helpers
                 {
                     _cmd = _cmd.WithArguments(_withArguments);
                 }
+                // 启动或读取输出失败时通过延续任务记录日志，避免异常被静默吞掉导致启动无法确认
                 _ = Task.Run(async () =>
                   {
                       await foreach (var cmdEvent in _cmd.ListenAsync())
@@ -124,7 +125,9 @@ namespace EasyDeploy.Helpers
                                   break;
                           }
                       }
-                  });
+                  }).ContinueWith(task =>
+                      NLogHelper.SaveError($"Command:{_applicationName},{task.Exception?.GetBaseException()}"),
+                      TaskContinuationOptions.OnlyOnFaulted);
                 return true;
             }
             else
