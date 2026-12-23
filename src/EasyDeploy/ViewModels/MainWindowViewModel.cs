@@ -104,7 +104,27 @@ namespace EasyDeploy.ViewModels
                     {
                         var vServiceJson = File.ReadAllText(ServiceSavePath);
                         SetLog($"Load Service Config File: {Path.GetFileName(ServiceSavePath)}");
-                        Services = JsonConvert.DeserializeObject<ObservableCollection<ServiceModel>>(vServiceJson);
+                        try
+                        {
+                            Services = JsonConvert.DeserializeObject<ObservableCollection<ServiceModel>>(vServiceJson);
+                        }
+                        catch (Exception ex)
+                        {
+                            // 配置文件损坏时备份原文件并置空服务列表，保证程序正常启动
+                            try
+                            {
+                                var vBackupPath = $"{ServiceSavePath}.{DateTime.Now:yyyyMMddHHmmss}.bak";
+                                File.Copy(ServiceSavePath, vBackupPath);
+                                SetLog($"Service config corrupted,backup to: {Path.GetFileName(vBackupPath)}");
+                            }
+                            catch (Exception)
+                            {
+                                // 备份失败不影响启动
+                            }
+                            SetLog("Service config load failed,starting with empty service list");
+                            NLogHelper.SaveError($"{ex}");
+                            Services = new ObservableCollection<ServiceModel>();
+                        }
                         SetLog($"Get {Services?.Count} Services!");
 
                         // 启动自动运行项
