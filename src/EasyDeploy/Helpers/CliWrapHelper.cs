@@ -55,6 +55,11 @@ namespace EasyDeploy.Helpers
         public int threadID { get; set; }
 
         /// <summary>
+        /// 启动失败原因（进程未能创建时记录，用于启动确认立即失败）
+        /// </summary>
+        public string? StartError { get; private set; }
+
+        /// <summary>
         /// 启动命令事件
         /// </summary>
         public event Action<string>? StartedCommandEvent;
@@ -126,8 +131,11 @@ namespace EasyDeploy.Helpers
                           }
                       }
                   }).ContinueWith(task =>
-                      NLogHelper.SaveError($"Command:{_applicationName},{task.Exception?.GetBaseException()}"),
-                      TaskContinuationOptions.OnlyOnFaulted);
+                  {
+                      // 记录启动失败原因，供启动确认轮询立即失败，避免盲目重试
+                      StartError = task.Exception?.GetBaseException().Message;
+                      NLogHelper.SaveError($"Command:{_applicationName},{task.Exception?.GetBaseException()}");
+                  }, TaskContinuationOptions.OnlyOnFaulted);
                 return true;
             }
             else

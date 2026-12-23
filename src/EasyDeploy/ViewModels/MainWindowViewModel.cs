@@ -572,6 +572,12 @@ namespace EasyDeploy.ViewModels
                             // 已退出的进程保持退出事件设置的错误状态
                             Service.ServiceState = vIsExited ? ServiceState.Error : ServiceState.Start;
                         }
+                        else if (!string.IsNullOrEmpty(serviceResources.CliWrap?.StartError))
+                        {
+                            // 进程未能创建（文件不存在、无权限等），无需继续轮询，立即失败
+                            Service.ServiceState = ServiceState.Error;
+                            SetLog($"Service:{Service.ServiceName} Start failed,{serviceResources.CliWrap.StartError}");
+                        }
                         else
                         {
                             if (iDetectionNumber++ < StartWaitTimes)

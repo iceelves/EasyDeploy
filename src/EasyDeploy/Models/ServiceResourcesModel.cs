@@ -224,7 +224,13 @@ namespace EasyDeploy.Models
                     }
                     else
                     {
-                        if (iDetectionNumber++ < StartWaitTimes)
+                        if (!string.IsNullOrEmpty(CliWrap?.StartError))
+                        {
+                            // 进程未能创建（文件不存在、无权限等），无需继续轮询，立即失败
+                            Service.ServiceState = ServiceState.Error;
+                            SetLog($"Start failed,{CliWrap.StartError}");
+                        }
+                        else if (iDetectionNumber++ < StartWaitTimes)
                         {
                             // 不确认是否启动成功，循环重试
                             timer.Enabled = true;
