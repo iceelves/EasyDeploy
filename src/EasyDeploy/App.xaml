@@ -24,6 +24,8 @@
                 <ResourceDictionary Source="pack://application:,,,/Themes/IceGroupBoxStyle.xaml"/>
                 <ResourceDictionary Source="pack://application:,,,/Themes/IceContextMenuStyle.xaml"/>
                 <ResourceDictionary Source="pack://application:,,,/Themes/IceMenuItemStyle.xaml"/>
+                <!--公共资源-->
+                <ResourceDictionary Source="pack://application:,,,/Themes/IceCommonResource.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <!--通用默认样式-->
             <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource IceCheckBoxStyle}"/>

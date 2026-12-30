@@ -10,13 +10,6 @@
                    WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="NoResize"
                    Icon="pack://application:,,,/Images/terminal.ico"
                    Title="{DynamicResource Setting}" Height="430" Width="600">
-    <control:IceWindow.Resources>
-        <!--文本框边框闪烁-->
-        <Storyboard x:Key="BlinkAnime">
-            <ColorAnimation Storyboard.TargetProperty="BorderBrush.Color"
-                            From="#FFABADB3" To="Red" Duration="0:0:0.5" RepeatBehavior="3" AutoReverse="True"/>
-        </Storyboard>
-    </control:IceWindow.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>

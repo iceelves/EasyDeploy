@@ -1,0 +1,8 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--文本框边框闪烁-->
+    <Storyboard x:Key="BlinkAnime">
+        <ColorAnimation Storyboard.TargetProperty="BorderBrush.Color" From="#FFABADB3" To="Red" Duration="0:0:0.5" RepeatBehavior="3" AutoReverse="True"/>
+    </Storyboard>
+</ResourceDictionary>
