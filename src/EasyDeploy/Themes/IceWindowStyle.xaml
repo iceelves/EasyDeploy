@@ -1,0 +1,133 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:control="clr-namespace:EasyDeploy.Controls">
+
+    <!--窗体（IceWindow）的主题样式：由 Themes/Generic.xaml 合并，各窗口自动套用，不需要在 App.xaml 中合并，窗口上也不需要引用-->
+    <!--标题栏按钮图标：最小化、最大化、还原、关闭-->
+    <StreamGeometry x:Key="IceWindowCaptionButton.MinimizeGlyph">M96 417.984h832v188.032h-832z</StreamGeometry>
+    <StreamGeometry x:Key="IceWindowCaptionButton.MaximizeGlyph">M735.786833 62.98859 288.310382 62.98859c-123.567293 0-223.738737 100.164281-223.738737 223.738737l0 447.476451c0 123.555014 100.17042 223.751017 223.738737 223.751017l447.476451 0c123.561154 0 223.738737-100.196003 223.738737-223.751017L959.52557 286.727327C959.52557 163.15287 859.347986 62.98859 735.786833 62.98859zM831.694159 702.260252c0 70.612221-57.238632 127.850853-127.850853 127.850853L320.292793 830.111105c-70.612221 0-127.850853-57.238632-127.850853-127.850853L192.44194 318.708715c0-70.612221 57.238632-127.850853 127.850853-127.850853l383.551536 0c70.612221 0 127.850853 57.238632 127.850853 127.850853L831.695183 702.260252z</StreamGeometry>
+    <StreamGeometry x:Key="IceWindowCaptionButton.RestoreGlyph">M146.285714 804.571429h731.428572V365.714286H146.285714v438.857143zM1024 164.571429v694.857142c0 50.285714-41.142857 91.428571-91.428571 91.428572h-841.142858A91.684571 91.684571 0 0 1 0 859.428571v-694.857142C0 114.285714 41.142857 73.142857 91.428571 73.142857h841.142858C982.857143 73.142857 1024 114.285714 1024 164.571429z</StreamGeometry>
+    <StreamGeometry x:Key="IceWindowCaptionButton.CloseGlyph">M954.304 190.336a15.552 15.552 0 0 1 0 21.952l-300.032 300.032 298.56 298.56a15.616 15.616 0 0 1 0 22.016l-120.96 120.896a15.552 15.552 0 0 1-21.952 0L511.36 655.232 214.272 952.32a15.552 15.552 0 0 1-21.952 0l-120.896-120.896a15.488 15.488 0 0 1 0-21.952l297.152-297.152L69.888 213.76a15.552 15.552 0 0 1 0-21.952l120.896-120.896a15.552 15.552 0 0 1 21.952 0L511.36 369.472l300.096-300.032a15.36 15.36 0 0 1 21.952 0l120.896 120.896z</StreamGeometry>
+
+    <!--可缩放窗口用的 WindowChrome：去掉系统边框，把标题栏与窗口边缘的命中测试交给系统处理，
+        拖动标题栏即可移动窗口，双击标题栏切换最大化与还原，鼠标移到窗口边缘即可拖拽调整大小。
+        CaptionHeight 是标题栏（拖动、双击）区域的高度，与模板中标题栏的高度一致；
+        ResizeBorderThickness 是四周可拖拽缩放的宽度，普通窗口没有留白，会盖到内容边缘一小条，改动时留意-->
+    <WindowChrome x:Key="IceWindow.WindowChrome" CaptionHeight="35" ResizeBorderThickness="15"/>
+
+    <!--窗体样式：边框、标题栏（图标、标题、最小化/最大化（还原）/关闭按钮）与内容区，命令的处理与标题栏拖动见 IceWindow。
+        这是不带 x:Key 的主题样式（键即 IceWindow 类型），作为 IceWindow 的默认样式自动套用，对派生窗口同样生效，
+        所以不需要在每个窗口上写 Style。标题栏按钮显示哪些由 ResizeMode 决定，是否是主界面（无边框、四周阴影）由 IsMainWindow 指定-->
+    <Style TargetType="{x:Type control:IceWindow}">
+        <Setter Property="WindowStyle" Value="None"/>
+        <Setter Property="AllowsTransparency" Value="True"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <!--窗体边框：主界面不显示边框（由下方的触发器设为 0）-->
+        <Setter Property="BorderBrush" Value="#92CAF4"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"/>
+        <!--像素对齐：该属性会被子元素继承，设在窗口上，内容里的元素就都与窗体边框对齐
+            （不设置时，在 125% 这类缩放下内容区贴着边框的一圈像素会渲染成半透明）-->
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type control:IceWindow}">
+                    <!--最外层是不设边距的 Grid，只用来包住里面的内容：套用 WindowChrome 后，WPF 会把模板根节点（窗口的第一个可视子元素）的 Margin 直接改写成 0
+                        （WindowChromeWorker._FixupTemplateIssues），留白写在根节点上会丢失，所以阴影的留白写在里面的 RootBorder 上-->
+                    <Grid>
+                        <!--装饰层：输入框的光标、选区依赖它，放在整个窗体之外层。
+                            像素对齐显式设为 False：装饰层里的元素（如输入光标）继承它的设置，与 WPF 窗口默认模板中的这一层保持一致-->
+                        <AdornerDecorator SnapsToDevicePixels="False">
+                            <!--窗体边框：圆角、1 像素的边框，背景透明；主界面无边框、四周留出阴影的位置（见下方的触发器）-->
+                            <Border x:Name="RootBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" SnapsToDevicePixels="True">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="35"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <!--标题栏-->
+                                    <Border x:Name="PART_TitleBar" Grid.Row="0" Background="#4C4A48" SnapsToDevicePixels="True" CornerRadius="5,5,0,0">
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Image Source="{TemplateBinding Icon}" Width="20" Margin="10,0,5,0"/>
+                                                <Label Content="{TemplateBinding Title}" Foreground="#FEFEFE" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                            </StackPanel>
+                                            <!--标题栏内容（TitleBarContent），显示在标题与标题栏按钮之间-->
+                                            <ContentPresenter Content="{TemplateBinding TitleBarContent}"/>
+                                            <!--标题栏按钮：使用系统命令，命令的处理绑定在 IceWindow 上，所以目标直接指定为窗口。
+                                                按钮位于 WindowChrome 的标题栏区域内，需声明可命中测试，否则点击会被当成拖动窗口-->
+                                            <StackPanel WindowChrome.IsHitTestVisibleInChrome="True" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="2,1">
+                                                <!--标题栏按钮组最前面附加的按钮（TitleBarLeadingButtons）-->
+                                                <ContentPresenter Content="{TemplateBinding TitleBarLeadingButtons}"/>
+                                                <control:IceSvgButton x:Name="PART_MinimizeButton" Width="30" Height="25" ImageMargin="7" Cursor="Hand"
+                                                                      ButtonImage="{StaticResource IceWindowCaptionButton.MinimizeGlyph}"
+                                                                      NormalFill="White" IsMouseOverFill="White" IsMouseOverBackground="#575553"
+                                                                      Command="{x:Static SystemCommands.MinimizeWindowCommand}" CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"/>
+                                                <control:IceSvgButton x:Name="PART_MaximizeButton" Width="30" Height="25" ImageMargin="5" Cursor="Hand"
+                                                                      ButtonImage="{StaticResource IceWindowCaptionButton.MaximizeGlyph}"
+                                                                      NormalFill="White" IsMouseOverFill="White" IsMouseOverBackground="#575553"
+                                                                      Command="{x:Static SystemCommands.MaximizeWindowCommand}" CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"/>
+                                                <control:IceSvgButton x:Name="PART_CloseButton" Width="30" Height="25" ImageMargin="5" Cursor="Hand"
+                                                                      ButtonImage="{StaticResource IceWindowCaptionButton.CloseGlyph}"
+                                                                      NormalFill="White" IsMouseOverFill="White" IsMouseOverBackground="#D8605A"
+                                                                      Command="{x:Static SystemCommands.CloseWindowCommand}" CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <!--窗口内容：深色背景，底部两个圆角与窗体圆角一致；窗口里直接写内容即可，不需要再包一层 Border-->
+                                    <Border Grid.Row="1" Background="#35363A" CornerRadius="0,0,5,5">
+                                        <ContentPresenter ContentSource="Content"/>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </AdornerDecorator>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!--ResizeMode 决定标题栏按钮显示哪些，与系统窗口一致：NoResize 只有关闭，CanMinimize 没有最大化（还原），其余都显示-->
+                        <Trigger Property="ResizeMode" Value="NoResize">
+                            <Setter TargetName="PART_MinimizeButton" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="PART_MaximizeButton" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="CanMinimize">
+                            <Setter TargetName="PART_MaximizeButton" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <!--最大化：最大化按钮变为还原-->
+                        <Trigger Property="WindowState" Value="Maximized">
+                            <Setter TargetName="PART_MaximizeButton" Property="Command" Value="{x:Static SystemCommands.RestoreWindowCommand}"/>
+                            <Setter TargetName="PART_MaximizeButton" Property="ButtonImage" Value="{StaticResource IceWindowCaptionButton.RestoreGlyph}"/>
+                        </Trigger>
+                        <!--主界面（IsMainWindow）：不显示窗体边框，四周留出阴影的位置-->
+                        <Trigger Property="IsMainWindow" Value="True">
+                            <Setter TargetName="RootBorder" Property="Margin" Value="10"/>
+                            <Setter TargetName="RootBorder" Property="BorderThickness" Value="0"/>
+                            <Setter TargetName="RootBorder" Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect Color="Black" BlurRadius="16" ShadowDepth="0" Opacity="0.5"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <!--主界面最大化后：去掉阴影，只留出系统边框的宽度-->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMainWindow" Value="True"/>
+                                <Condition Property="WindowState" Value="Maximized"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Margin" Value="7"/>
+                            <Setter TargetName="RootBorder" Property="Effect" Value="{x:Null}"/>
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <!--可缩放的窗口（CanResize、CanResizeWithGrip）套用上面的 WindowChrome：拖动标题栏、双击最大化（还原）与边缘缩放都交给系统处理；
+                NoResize、CanMinimize 的窗口不套用，标题栏拖动由 IceWindow 处理，也不出现缩放光标-->
+            <Trigger Property="ResizeMode" Value="CanResize">
+                <Setter Property="WindowChrome.WindowChrome" Value="{StaticResource IceWindow.WindowChrome}"/>
+            </Trigger>
+            <Trigger Property="ResizeMode" Value="CanResizeWithGrip">
+                <Setter Property="WindowChrome.WindowChrome" Value="{StaticResource IceWindow.WindowChrome}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

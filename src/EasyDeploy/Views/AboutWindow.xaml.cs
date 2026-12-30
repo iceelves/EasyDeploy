@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EasyDeploy.Controls;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -17,13 +18,12 @@ namespace EasyDeploy.Views
     /// <summary>
     /// AboutWindow.xaml 的交互逻辑
     /// </summary>
-    public partial class AboutWindow : Window
+    public partial class AboutWindow : IceWindow
     {
         public AboutWindow()
         {
             InitializeComponent();
 
-            this.TitleBar.MouseDown += TitleBar_MouseDown;
             this.Loaded += AboutWindow_Loaded;
         }
 
@@ -40,29 +40,6 @@ namespace EasyDeploy.Views
             SystemVersion.Content = $"V{vCurrentClient}";
             // 获取版权声明
             Copyright.Content = $"Copyright © 2019 - {DateTime.Now.Year}";
-        }
-
-        /// <summary>
-        /// 拖动窗体
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
-        {
-            if (e.LeftButton == MouseButtonState.Pressed)
-            {
-                this.DragMove();
-            }
-        }
-
-        /// <summary>
-        /// 关闭窗体
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void Close_Click(object sender, RoutedEventArgs e)
-        {
-            this.Close();
         }
 
         /// <summary>

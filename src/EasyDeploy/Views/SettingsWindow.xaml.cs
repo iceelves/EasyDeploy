@@ -23,13 +23,12 @@ namespace EasyDeploy.Views
     /// <summary>
     /// SettingsWindow.xaml 的交互逻辑
     /// </summary>
-    public partial class SettingsWindow : Window
+    public partial class SettingsWindow : IceWindow
     {
         public SettingsWindow()
         {
             InitializeComponent();
 
-            this.TitleBar.MouseDown += TitleBar_MouseDown;
             this.Loaded += SettingsWindow_Loaded;
         }
 
@@ -104,19 +103,6 @@ namespace EasyDeploy.Views
             var vForeground = !string.IsNullOrEmpty(vTerminalConfigInfo_Foreground) ? vTerminalConfigInfo_Foreground : "#FFFFFF";
             _initialConfig.Add(SystemConfigHelper.TERMINAL_FOREGROUND, vForeground);
             TerminalForeground.SelectColor = new SolidColorBrush((Color)ColorConverter.ConvertFromString(vForeground));
-        }
-
-        /// <summary>
-        /// 拖动窗体
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
-        {
-            if (e.LeftButton == MouseButtonState.Pressed)
-            {
-                this.DragMove();
-            }
         }
 
         /// <summary>

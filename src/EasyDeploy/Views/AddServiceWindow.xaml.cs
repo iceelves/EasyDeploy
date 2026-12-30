@@ -21,7 +21,7 @@ namespace EasyDeploy.Views
     /// <summary>
     /// AddService.xaml 的交互逻辑
     /// </summary>
-    public partial class AddServiceWindow : Window
+    public partial class AddServiceWindow : IceWindow
     {
         /// <summary>
         /// 构造函数
@@ -29,8 +29,6 @@ namespace EasyDeploy.Views
         public AddServiceWindow(ServiceModel? serviceModel = null)
         {
             InitializeComponent();
-
-            this.TitleBar.MouseDown += TitleBar_MouseDown;
 
             if (serviceModel != null)
             {
@@ -54,19 +52,6 @@ namespace EasyDeploy.Views
                 Parameter.Text = serviceModel.Parameter;
                 AutoStart.IsChecked = serviceModel.AutoStart;
                 AutoReStart.IsChecked = serviceModel.AutoReStart;
-            }
-        }
-
-        /// <summary>
-        /// 拖动窗体
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
-        {
-            if (e.LeftButton == MouseButtonState.Pressed)
-            {
-                this.DragMove();
             }
         }
 
