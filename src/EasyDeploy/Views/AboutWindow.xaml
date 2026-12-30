@@ -8,7 +8,7 @@
                    xmlns:local="clr-namespace:EasyDeploy.Views"
                    mc:Ignorable="d"
                    AllowsTransparency="True" Background="Transparent"
-                   WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+                   WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="NoResize"
                    Icon="pack://application:,,,/Images/terminal.ico"
                    Title="{DynamicResource About}" Height="400" Width="500">
     <Grid>
