@@ -17,11 +17,6 @@
                    MaxHeight="{StaticResource {x:Static SystemParameters.MaximizedPrimaryScreenHeightKey}}"
                    Title="{DynamicResource Title}" Icon="pack://application:,,,/Images/terminal.ico"
                    IsMainWindow="True">
-
-    <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="35" ResizeBorderThickness="15" />
-    </WindowChrome.WindowChrome>
-
     <i:Interaction.Triggers>
         <i:EventTrigger EventName="Loaded">
             <i:InvokeCommandAction Command="{Binding LoadedCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}}"/>
